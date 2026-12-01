@@ -59,19 +59,19 @@ function ScanPage() {
   return <>
     <PageTitle eyebrow="Account assessment / 01" title="Readiness scan" description="Inspect the current quantum-safety signals published for a QoreChain testnet account." />
     <section className="glass-panel p-5 sm:p-7">
-      {wallet.status === "disconnected" || wallet.status === "connecting" ? <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3"><div className="mt-1 grid size-10 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"><ScanLine className="size-5" /></div><div><h2 className="text-lg font-semibold">Connect your QoreX wallet</h2><p className="mt-1 text-sm text-muted-foreground">Your account is scanned on qorechain-diana. No signing is needed yet.</p></div></div>
-        <Button onClick={() => void wallet.connect()} disabled={wallet.status === "connecting"}>{wallet.status === "connecting" ? <LoaderCircle className="animate-spin" /> : <ShieldAlert />} {wallet.status === "connecting" ? "Connecting…" : "Connect QoreX"}</Button>
-      </div> : null}
-      {wallet.status === "not-installed" ? <div className="status-banner status-banner-warning"><strong>QoreX isn’t installed.</strong> Install or open the QoreX wallet app, then return to this scan.</div> : null}
-      {wallet.status === "wrong-network" ? <div className="status-banner status-banner-warning"><strong>Switch to Testnet.</strong> Choose qorechain-diana in QoreX, then scan again.</div> : null}
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3"><div className="mt-1 grid size-10 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"><ScanLine className="size-5" /></div><div><h2 className="text-lg font-semibold">Scan any testnet address</h2><p className="mt-1 text-sm text-muted-foreground">Reads live chain data via /lcd. Connect QoreX to fill your address, or paste one below.</p></div></div>
+        <Button onClick={() => void wallet.connect()} disabled={wallet.status === "connecting"} variant="outline">{wallet.status === "connecting" ? <LoaderCircle className="animate-spin" /> : <ShieldAlert />} {wallet.status === "connecting" ? "Connecting…" : wallet.address ? "Refresh QoreX" : "Connect QoreX"}</Button>
+      </div>
+      {wallet.status === "not-installed" ? <div className="status-banner status-banner-warning mt-5"><strong>QoreX isn’t installed.</strong> You can still scan by pasting a <code className="mono-text">qor1…</code> address. Install QoreX for mint signing.</div> : null}
+      {wallet.status === "wrong-network" ? <div className="status-banner status-banner-warning mt-5"><strong>Switch to Testnet.</strong> Choose qorechain-diana in QoreX, then connect again.</div> : null}
 
-      {wallet.status === "connected" ? <form onSubmit={onSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end">
         <label className="min-w-0 flex-1 text-xs text-muted-foreground">QoreChain address
-          <div className="mt-2 flex gap-2"><Input value={address} onChange={(event) => setAddress(event.target.value)} className="font-mono text-xs" aria-label="QoreChain address" /><CopyButton value={address} label="Address" /></div>
+          <div className="mt-2 flex gap-2"><Input value={address} onChange={(event) => setAddress(event.target.value)} className="font-mono text-xs" placeholder="qor1…" aria-label="QoreChain address" /><CopyButton value={address} label="Address" /></div>
         </label>
         <Button type="submit" disabled={loading}>{loading ? <LoaderCircle className="animate-spin" /> : <ScanLine />}{loading ? "Scanning…" : "Scan account"}</Button>
-      </form> : null}
+      </form>
     </section>
 
     {loading ? <section className="mt-5 grid gap-5 md:grid-cols-[240px_1fr]"><div className="glass-panel grid min-h-64 place-items-center"><LoaderCircle className="size-8 animate-spin text-secondary" /></div><div className="glass-panel space-y-4 p-6"><div className="h-5 w-44 animate-pulse rounded bg-muted"/><div className="h-12 animate-pulse rounded bg-muted"/><div className="h-12 animate-pulse rounded bg-muted"/><div className="h-12 animate-pulse rounded bg-muted"/></div></section> : null}

@@ -17,7 +17,7 @@ QorePass was built for the QoreChain Developer Fest (Quantum Pass bounty) with A
 - **Chain core (Cursor):** wrote the account and PQC status reads, the scan scoring, canonical JSON plus SHAKE-256 hashing, the memo format, the verify logic and the unit tests, using `@qorechain/sdk` and `@qorechain/pqc`.
 - **Demo script (Cursor):** wrote `scripts/hybrid-demo.ts` (PQC key registration, then a hybrid-signed self-transfer carrying the passport memo).
 - **Frontend (Lovable):** generated the marketing and flow pages (`/`, `/scan`, `/mint`, `/verify`, `/passport/$txHash`, `/attack-lab`), the design system shell, and a mocked QoreX provider for signing demos.
-- **Integration (Cursor):** merged that frontend into this repo (TanStack Start SPA, npm-only toolchain), kept `src/core` and the real `src/lib/api-live.ts`, added `VITE_USE_MOCKS` and `src/lib/api-mock.ts`, removed Lovable build tooling, recreated the `/lcd` dev proxy, and added static-host rewrites in `vercel.json` / `netlify.toml`. The QoreX wallet UI still uses a mock signer until the real extension is wired.
+- **Integration (Cursor):** merged that frontend into this repo (TanStack Start SPA, npm-only toolchain), kept `src/core` and the real `src/lib/api-live.ts`, added `VITE_USE_MOCKS` and `src/lib/api-mock.ts`, removed Lovable build tooling, recreated the `/lcd` dev proxy, and added static-host rewrites in `vercel.json` / `netlify.toml`. Wired **QoreX** via `window.qorex.native` (`enable`, `getKey`, `signAndBroadcast`) when mocks are off; mock wallet remains for `VITE_USE_MOCKS=true` and Vitest.
 - **Documentation (Claude/Cursor):** drafted the README and the project description, which I edited.
 
 ## What I did myself

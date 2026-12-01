@@ -103,7 +103,7 @@ function MintPage() {
         </div>
 
         {activeStep < 3 ? <div className="mt-7 border-t border-border pt-6">
-          <div className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="font-semibold">{signing ? "Waiting for QoreX" : "Ready for your signature"}</h2><p className="mt-1 text-sm text-muted-foreground">This demo simulates a hybrid secp256k1 + ML-DSA-87 transaction.</p></div><Button onClick={() => void sign()} disabled={signing}>{signing ? <LoaderCircle className="animate-spin" /> : <ShieldCheck />}{signing ? "Waiting for approval…" : "Sign with QoreX"}</Button></div>
+          <div className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="font-semibold">{signing ? "Waiting for QoreX" : "Ready for your signature"}</h2><p className="mt-1 text-sm text-muted-foreground">QoreX will hybrid-sign a 1000 uqor self-transfer with your passport memo on qorechain-diana.</p></div><Button onClick={() => void sign()} disabled={signing}>{signing ? <LoaderCircle className="animate-spin" /> : <ShieldCheck />}{signing ? "Waiting for approval…" : "Sign with QoreX"}</Button></div>
           {signError ? <div className="status-banner status-banner-danger mt-4 flex flex-wrap items-center justify-between gap-3"><span>{signError}</span><Button size="sm" variant="outline" onClick={() => void sign()} disabled={signing}>Retry signing</Button></div> : null}
           <Button className="mt-3" size="sm" variant="ghost" onClick={() => void sign(true)} disabled={signing}><CircleAlert />Simulate wallet rejection</Button>
         </div> : null}

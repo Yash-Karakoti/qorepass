@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Activity, ScanLine, ShieldCheck } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { chainModeLabel } from "@/lib/live-mode";
 import { useQorex } from "@/lib/wallet";
 import { shortened } from "./qore-ui";
 
@@ -20,6 +21,12 @@ export function QoreShell({ children }: { children: ReactNode }) {
       <div className="page-frame header-inner">
         <Link to="/" className="brand-link" aria-label="QorePass home"><span className="brand-mark"><ShieldCheck /></span><span>QorePass</span></Link>
         <nav className="nav-links" aria-label="Main navigation">{navigation.map(({ to, label }) => <Link key={to} to={to} className="nav-link" activeProps={{ className: "nav-link nav-link-active" }}>{label}</Link>)}</nav>
+        <span
+          className={`mr-2 hidden rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide sm:inline ${chainModeLabel() === "live" ? "border-success/40 text-success" : "border-warning/40 text-warning"}`}
+          title={chainModeLabel() === "live" ? "Chain reads use testnet via /lcd" : "VITE_USE_MOCKS=true — fixture data only"}
+        >
+          {chainModeLabel()}
+        </span>
         <Button className="wallet-connect" size="sm" variant={address ? "secondary" : "default"} onClick={onWalletClick} disabled={status === "connecting"}>
           <span className="size-1.5 rounded-full bg-success" />{walletLabel}
         </Button>

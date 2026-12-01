@@ -30,7 +30,7 @@ builds use **SPA mode** (`dist/client/` + `/_shell.html`); see `netlify.toml` or
 
 | Variable | Used by | Purpose |
 | -------- | ------- | ------- |
-| `VITE_USE_MOCKS` | Browser | `true` → fixture API; default `false` (live `src/core`) |
+| `VITE_USE_MOCKS` | Browser | `true` → fixture API + mock wallet; **`false`** (default) → live testnet reads and **QoreX** `signAndBroadcast` for mint |
 | `VITE_QORE_REST_URL` | Browser | REST base (`/lcd` → Vite proxy) |
 | `QORE_REST_PROXY_TARGET` | Vite dev/preview | Upstream REST for `/lcd` |
 | `VITE_QORE_EVM_RPC_URL` | Browser | EVM JSON-RPC |
