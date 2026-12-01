@@ -7,7 +7,11 @@ describe("QorePass mock API contract", () => {
     const result = await health();
     expect(isApiError(result)).toBe(false);
     if (isApiError(result)) throw new Error(result.error.message);
-    expect(result).toMatchObject({ network: "testnet", chainId: "qorechain-diana", evmChainId: 9800 });
+    expect(result).toMatchObject({
+      network: "testnet",
+      chainId: "qorechain-diana",
+      evmChainId: 9800,
+    });
   });
 
   it("scores the fully prepared sample account at 100 with grade A", async () => {

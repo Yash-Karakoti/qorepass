@@ -26,7 +26,6 @@ export function validationFailure(
   code: ValidationErrorCode,
   err: z.ZodError,
 ): { error: { code: ValidationErrorCode; message: string } } {
-  const message =
-    err.issues.map((issue) => issue.message).join(" ") || "Invalid input.";
+  const message = err.issues.map((issue) => issue.message).join(" ") || "Invalid input.";
   return { error: { code, message } };
 }

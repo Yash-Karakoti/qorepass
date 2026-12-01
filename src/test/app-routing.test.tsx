@@ -10,7 +10,15 @@ describe("App routing", () => {
   it("matches every QorePass screen instead of falling back to not found", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const txHash = "909111CEB14A0EA5C8728D523B7B6D5CC0A8212EB56424ECE476D67CC9BAEC8D";
-    const paths = ["/", "/scan", "/mint", `/passport/${txHash}`, "/verify", `/verify/${txHash}`, "/attack-lab"];
+    const paths = [
+      "/",
+      "/scan",
+      "/mint",
+      `/passport/${txHash}`,
+      "/verify",
+      `/verify/${txHash}`,
+      "/attack-lab",
+    ];
 
     for (const path of paths) {
       const matches = router.matchRoutes(path);

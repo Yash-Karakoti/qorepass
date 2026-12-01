@@ -13,8 +13,7 @@ import type {
 
 export const mockPassportTxHash =
   "909111CEB14A0EA5C8728D523B7B6D5CC0A8212EB56424ECE476D67CC9BAEC8D";
-export const mockStaleTxHash =
-  "6A0111CEB14A0EA5C8728D523B7B6D5CC0A8212EB56424ECE476D67CC9BAEC8D";
+export const mockStaleTxHash = "6A0111CEB14A0EA5C8728D523B7B6D5CC0A8212EB56424ECE476D67CC9BAEC8D";
 export const mockAddress = "qor104gaa3jgq3fe4h6xl0hgk9fpu934lzw6wu64q2";
 
 export const mockHealth: HealthResult = {
@@ -33,8 +32,7 @@ export const mockScanResult: ScanResult = {
   balanceUqor: "10500000",
   pqcKeyRegistered: true,
   hasPassport: true,
-  passportTxHash:
-    "909111CEB14A0EA5C8728D523B7B6D5CC0A8212EB56424ECE476D67CC9BAEC8D",
+  passportTxHash: "909111CEB14A0EA5C8728D523B7B6D5CC0A8212EB56424ECE476D67CC9BAEC8D",
   checks: [
     {
       id: "account_funded",
@@ -48,8 +46,7 @@ export const mockScanResult: ScanResult = {
       label: "ML-DSA-87 key registered",
       passed: true,
       weight: 35,
-      explanation:
-        "GET /qorechain/pqc/v1/account/{address} reports a registered PQC key.",
+      explanation: "GET /qorechain/pqc/v1/account/{address} reports a registered PQC key.",
     },
     {
       id: "pqc_algorithm_mldsa87",
@@ -102,8 +99,7 @@ export const mockPreparePassport: BuildPassportResult = {
     ],
     issuedAt: "2026-11-27T12:15:58.000Z",
   },
-  passportHash:
-    "3102da0da2f45ad84ccaa5a85b803cc90c070a43e58360353e88197201e60ee9",
+  passportHash: "3102da0da2f45ad84ccaa5a85b803cc90c070a43e58360353e88197201e60ee9",
   memo: "qorepass:v1:100:A:15:1795781758:3102da0da2f45ad84ccaa5a85b803cc90c070a43e58360353e88197201e60ee9",
 };
 
@@ -160,8 +156,7 @@ export const mockVerifyValid: VerifyPassportResult = {
         claimedPassed: true,
         currentPassed: true,
         matches: true,
-        explanation:
-          "PQC key registered (GET /qorechain/pqc/v1/account/{address}).",
+        explanation: "PQC key registered (GET /qorechain/pqc/v1/account/{address}).",
       },
       {
         id: "pqc_algorithm_mldsa87",
@@ -202,8 +197,7 @@ export const mockVerifyStaleClaim: VerifyPassportResult = {
 export const mockVerifyNotFound: VerifyPassportResult = {
   status: "INVALID",
   valid: false,
-  interpretation:
-    "INVALID: no successful QorePass transaction was found for this hash.",
+  interpretation: "INVALID: no successful QorePass transaction was found for this hash.",
   reasons: ["TX_NOT_FOUND: No transaction was found on qorechain-diana."],
 };
 

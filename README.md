@@ -1,111 +1,184 @@
 # QorePass
 
-Quantum Readiness Passport for [QoreChain](https://docs.qorechain.io) testnet
-(`qorechain-diana`, EVM chain id **9800**).
+**Prove you're ready before Q-Day.** QorePass is a quantum-readiness passport for
+[ QoreChain](https://docs.qorechain.io) **testnet** (`qorechain-diana`, EVM chain
+id **9800**). It scans on-chain signals for an account, builds a compact signed
+claim, and lets anyone verify that claim later from the transaction hash alone.
 
-TypeScript (strict), MIT. Chain logic lives in `src/core` and is exposed through
-`src/lib/api.ts` (no separate API server in Step 2).
+TypeScript (strict), [MIT](LICENSE). Chain logic lives in `src/core` and is
+called from the browser through `src/lib/api.ts` — **no separate backend**.
+
+---
+
+## Why it matters
+
+Harvest-now-decrypt-later attacks mean today’s classical signatures may not protect
+data once cryptographically relevant quantum computers exist. QoreChain’s native
+lane supports **hybrid signatures**: classical **secp256k1** plus post-quantum
+**ML-DSA-87** (FIPS 204). QorePass makes that readiness **measurable** (scan),
+**portable** (on-chain memo under 256 bytes), and **verifiable** (tx hash only).
+
+---
+
+## Screenshots
+
+Screenshots from the production build (`npm run preview`, mock-free styling). Re-capture
+after UI changes if needed.
+
+| Screen | File (add your capture) |
+| ------ | ----------------------- |
+| Home | `docs/screenshots/home.png` |
+| Readiness scan | `docs/screenshots/scan.png` |
+| Mint / QoreX signing | `docs/screenshots/mint.png` |
+| Verify passport | `docs/screenshots/verify.png` |
+| Attack Lab | `docs/screenshots/attack-lab.png` |
+
+```markdown
+![QorePass home](docs/screenshots/home.png)
+![Readiness scan](docs/screenshots/scan.png)
+![Mint with QoreX](docs/screenshots/mint.png)
+![Verify](docs/screenshots/verify.png)
+![Attack Lab](docs/screenshots/attack-lab.png)
+```
+
+---
+
+## Architecture
+
+```text
+Browser (TanStack Start SPA)
+  ├── src/routes/*          UI: scan, mint, verify, passport, attack-lab
+  ├── src/lib/api.ts        Live vs mock switch (VITE_USE_MOCKS)
+  ├── src/lib/wallet.ts     QoreX window.qorex.native (or mock mode)
+  └── src/core/*            Scan, passport hash, verify (no HTTP server)
+
+Dev:  /lcd  →  Vite proxy  →  QORE_REST_PROXY_TARGET (testnet REST)
+Prod: static host rewrites /lcd → api-testnet.qore.host (vercel.json / netlify.toml)
+```
+
+| Layer | Role |
+| ----- | ---- |
+| `src/core` | Weighted scan, SHAKE-256 passport, memo encoding, tx verify |
+| `src/lib/api-live.ts` | Wraps core for pages (`scanAddress`, `verifyTx`, …) |
+| `src/lib/mock.ts` | Fixtures when `VITE_USE_MOCKS=true` |
+| `scripts/hybrid-demo.ts` | Node-only hybrid mint proof (optional CLI) |
+
+Programmatic contract: [docs/API.md](docs/API.md).
+
+---
+
+## QoreChain kits & integrations
+
+| Kit / integration | Declared in `package.json` | Used in |
+| ----------------- | -------------------------- | ------- |
+| **[@qorechain/sdk](https://www.npmjs.com/package/@qorechain/sdk)** | `dependencies` | `src/core/*`, `src/lib/validation.ts`, `scripts/*` — REST/RPC, txs, PQC registration, bech32 |
+| **[@qorechain/pqc](https://www.npmjs.com/package/@qorechain/pqc)** | `dependencies` | `src/core/passport.ts` — SHAKE-256 passport hash |
+| **[QoreX](https://docs.qorechain.io/qorex/dapp-integration/)** (wallet) | Browser extension (not an npm package) | `src/lib/wallet.ts`, `src/lib/qorex-provider.ts` — `enable`, `getKey`, `signAndBroadcast` on `qorechain-diana` |
+| **cosmjs-types** | `dependencies` | `src/lib/wallet.ts` — encode `MsgSend` for QoreX broadcast |
+| **zod** | `dependencies` | `src/lib/validation.ts` — address + tx hash parsing |
+
+---
 
 ## Prerequisites
 
-- **Node.js >= 20**
-- Testnet endpoints (defaults in `.env.example`):
-  - REST `https://api-testnet.qore.host`
-  - RPC `https://rpc-testnet.qore.host`
-  - EVM `https://evm-testnet.qore.host`
+- **Node.js ≥ 20**
+- **QoreX** ([Chrome extension](https://chromewebstore.google.com/detail/qorex/cflpnggbnnifibblifgbeobogdpfjpcg)) for mint signing in live mode
+- Testnet endpoints (defaults in [.env.example](.env.example))
 
-## Setup
+---
+
+## Setup & run
 
 ```sh
+git clone https://github.com/Yash-Karakoti/qorepass.git
+cd qorepass
 npm install
 cp .env.example .env
-npm run dev    # http://localhost:5173
+# Edit .env: VITE_USE_MOCKS=false for live testnet; set DEMO_MNEMONIC only for scripts
+npm run dev          # http://localhost:5173
 ```
 
-The UI is a **TanStack Start** app (file routes under `src/routes/`). Production
-builds use **SPA mode** (`dist/client/` + `/_shell.html`); see `netlify.toml` or
-`vercel.json` for `/lcd` proxy rewrites and client-side route fallbacks.
+| Command | Purpose |
+| ------- | ------- |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Unit + API contract tests |
+| `npm run build` | Production SPA (`dist/client/`) |
+| `npm run preview` | Preview build (includes `/lcd` proxy) |
+| `npm run lint` | ESLint |
+| `npm run demo:keygen` | Print throwaway testnet mnemonic + address (stdout only) |
+| `npm run demo:hybrid` | Hybrid self-transfer + passport memo via SDK (Node) |
 
-### Environment
+### Environment variables
 
 | Variable | Used by | Purpose |
 | -------- | ------- | ------- |
-| `VITE_USE_MOCKS` | Browser | `true` → fixture API + mock wallet; **`false`** (default) → live testnet reads and **QoreX** `signAndBroadcast` for mint |
-| `VITE_QORE_REST_URL` | Browser | REST base (`/lcd` → Vite proxy) |
+| `VITE_USE_MOCKS` | Browser | `false` (default) = live chain + QoreX; `true` = fixtures |
+| `VITE_QORE_REST_URL` | Browser | REST base (`/lcd` → proxy) |
 | `QORE_REST_PROXY_TARGET` | Vite dev/preview | Upstream REST for `/lcd` |
 | `VITE_QORE_EVM_RPC_URL` | Browser | EVM JSON-RPC |
-| `QORE_REST_URL` | Node scripts | Direct REST (no proxy) |
-| `QORE_RPC_URL` | Node scripts (signing) | Comet RPC |
-| `DEMO_MNEMONIC` | Node scripts only | Testnet demo wallet — **never** `VITE_` |
+| `QORE_REST_URL` | Node scripts | Direct REST |
+| `QORE_RPC_URL` | Node scripts | Comet RPC for signing |
+| `DEMO_MNEMONIC` | Node scripts only | Testnet mnemonic — **never** `VITE_` |
 
-`DEMO_MNEMONIC` must not be imported from browser code.
+---
 
-### CORS / production hosting
+## On-chain proof (testnet)
 
-The public REST API has **no CORS headers**. In development, Vite proxies
-`/lcd` to `QORE_REST_PROXY_TARGET` (see `vite.config.ts`).
+| Field | Value |
+| ----- | ----- |
+| Network | `qorechain-diana` (EVM **9800**) |
+| Demo account | [`qor104gaa3jgq3fe4h6xl0hgk9fpu934lzw6wu64q2`](https://explore.qore.network/address/qor104gaa3jgq3fe4h6xl0hgk9fpu934lzw6wu64q2) |
+| Hybrid passport tx | [`D77DA7F6AD34AF57C6F82B5F9B829A8792FCF3EF597F845B03052A3ABA804902`](https://explore.qore.network/tx/D77DA7F6AD34AF57C6F82B5F9B829A8792FCF3EF597F845B03052A3ABA804902) |
+| Signature tier | Hybrid **secp256k1 + ML-DSA-87** (`pqc_layer_count: 1`) |
+| Memo (this tx) | `qorepass:v1:100:A:15:1796158230:5927875569ec7e993c6919cd800bb24c92ca6c7fa5ae3570eab25496cde6962e` |
+| Memo format | `qorepass:v1:<score>:<grade>:<bitmask>:<unixTime>:<hexhash>` |
 
-For **production** (Vercel, Netlify, etc.), add a rewrite so browser requests to
-`/lcd/*` reach testnet REST, for example:
+**Quick verify in the app:** `/verify/D77DA7F6AD34AF57C6F82B5F9B829A8792FCF3EF597F845B03052A3ABA804902`
 
-- **Vercel** (`vercel.json`): rewrite `/lcd/:path*` →
-  `https://api-testnet.qore.host/:path*`
-- **Netlify** (`netlify.toml`): `from = "/lcd/*"`, `to = "https://api-testnet.qore.host/:splat"`, `status = 200`
+---
 
-Keep `VITE_QORE_REST_URL=/lcd` in the deployed environment.
+## How to verify a passport
 
-## Chain core (`src/core`)
+1. Open **Verify** (or `/verify/<txHash>`).
+2. Paste the **64-character hex** transaction hash (upper or lower case; `0x` optional).
+3. The app loads the tx on testnet, parses the **QorePass memo**, recomputes the
+   **SHAKE-256** hash, and compares **claimed checks** to **current chain state**
+   (funding, PQC registration, ML-DSA-87, possession).
+4. **VALID** means the memo is internally consistent and was signed by the claimed
+   account — not that conditions still hold today; read `currentState.allMatch`.
 
-| Module | Responsibility |
-| ------ | -------------- |
-| `client.ts` | `createQorePassClient()` — browser `/lcd` vs Node `QORE_REST_URL` |
-| `account.ts` | `getAccountStatus` — balances + `fetchPqcStatus` (`GET /qorechain/pqc/v1/account/{address}`) |
-| `scan.ts` | `runScan` — weighted checks, score 0–100, grade A–F |
-| `passport.ts` | Compact memo + canonical JSON + SHAKE-256 (`@qorechain/pqc`) |
-| `verify.ts` | `verifyPassportTx(txHash)` — self-contained memo parse + hash check |
-| `checks.ts` | Fixed scored-check bitmask order (see file header) |
+CLI alternative: `npm run demo:hybrid` documents the same memo rules; see
+[AI_USAGE.md](AI_USAGE.md) for build notes.
 
-### Scan checks (on-chain only)
+---
 
-- Native **uqor** balance (bank REST)
-- **PQC key registered** (`/qorechain/pqc/v1/account/{address}` via `fetchPqcStatus`)
-- **ML-DSA-87** algorithm id when reported
-- **Proof of possession** when the chain returns `possessionProven`
-- **`hasPassport`** (not scored) — prior compact memo tx found via tx search
+## Production hosting
 
-## Programmatic API (`src/lib/api.ts`)
+The public REST API has **no CORS**. Ship `dist/client/` behind rewrites:
 
-- `health()` — network + endpoints
-- `scanAddress(address)`
-- `preparePassport(address)`
-- `verifyTx(txHash)` — parses memo only; no fresh scan required
+- **Vercel** — [vercel.json](vercel.json)
+- **Netlify** — [netlify.toml](netlify.toml)
 
-### Compact on-chain memo (≤256 bytes)
+Set `VITE_QORE_REST_URL=/lcd` in the deploy environment.
 
-Chain limit: **256 bytes** (QoreX + custody kit; SDK `sdk` code 12).
+---
 
-```
-qorepass:v1:<score>:<grade>:<bitmask>:<unixTime>:<hexhash>
-```
+## Repo map
 
-Bitmask bits (fixed order): `account_funded` (1), `pqc_key_registered` (2),
-`pqc_algorithm_mldsa87` (4), `pqc_possession_proven` (8). The SHAKE-256 hash
-covers canonical JSON `{ v, address, score, grade, checks[{id,passed}], issuedAt }`
-with `issuedAt` = `new Date(unixTime * 1000).toISOString()`.
+| Path | Purpose |
+| ---- | ------- |
+| `src/core/` | Chain engine |
+| `src/lib/api.ts` | Public API façade |
+| `docs/API.md` | Function reference |
+| `docs/DEMO.md` | 3-minute demo video script |
+| `docs/SUBMISSION.md` | Bounty checklist + on-chain proof summary |
+| `AI_USAGE.md` | AI tooling disclosure (fest requirement) |
+| `LICENSE` | MIT |
 
-## Scripts
+---
 
-```sh
-npm run typecheck
-npm test
-npm run demo:keygen   # new mnemonic + qor1 address (stdout only)
-npm run demo:hybrid   # hybrid self-transfer + compact memo (fund DEMO_MNEMONIC first)
-npm run demo:hybrid -- --dry-run   # print memo only
-```
+## Links
 
-## Build
-
-```sh
-npm run build
-npm run preview
-```
+- [QoreChain docs](https://docs.qorechain.io)
+- [Build on QoreChain](https://build.qorechain.io)
+- [QoreX dApp integration](https://docs.qorechain.io/qorex/dapp-integration/)

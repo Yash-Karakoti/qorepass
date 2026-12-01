@@ -57,10 +57,7 @@ if (dryRun) {
   process.exit(0);
 }
 
-const signer = await directSignerFromPrivateKey(
-  native.privateKey,
-  client.network.bech32.account,
-);
+const signer = await directSignerFromPrivateKey(native.privateKey, client.network.bech32.account);
 
 const tx = await client.connectTx(signer, { pqcKeypair });
 
@@ -78,16 +75,10 @@ if (reg.txHash) {
 const amount = process.argv.find((a) => a.startsWith("--amount="))?.split("=")[1] ?? "1000";
 
 console.log(`Broadcasting self-transfer ${amount} uqor…`);
-const result = await tx.bankSend(
-  address,
-  [{ denom: "uqor", amount }],
-  { memo, fee: "auto" },
-);
+const result = await tx.bankSend(address, [{ denom: "uqor", amount }], { memo, fee: "auto" });
 
 const txHash =
-  "transactionHash" in result
-    ? result.transactionHash
-    : (result as { hash?: string }).hash;
+  "transactionHash" in result ? result.transactionHash : (result as { hash?: string }).hash;
 
 if (!txHash) {
   console.error("Broadcast succeeded but no transaction hash in result:", result);

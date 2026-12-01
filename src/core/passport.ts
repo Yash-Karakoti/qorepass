@@ -1,10 +1,6 @@
 import { shake256 } from "@qorechain/pqc";
 
-import {
-  assertMemoByteLength,
-  bitmaskFromChecks,
-  checksFromBitmask,
-} from "./checks.js";
+import { assertMemoByteLength, bitmaskFromChecks, checksFromBitmask } from "./checks.js";
 import { canonicalJson } from "./canonical.js";
 import type { BuildPassportResult, PassportGrade, PassportV1, ScanResult } from "./types.js";
 
@@ -12,8 +8,7 @@ const MEMO_PREFIX = "qorepass:v1:";
 const HASH_BYTES = 32;
 
 /** Compact memo: qorepass:v1:<score>:<grade>:<bitmask>:<unixTime>:<hexhash> */
-const COMPACT_MEMO_RE =
-  /^qorepass:v1:(\d{1,3}):([A-F]):(\d{1,2}):(\d{9,13}):([0-9a-f]{64})$/i;
+const COMPACT_MEMO_RE = /^qorepass:v1:(\d{1,3}):([A-F]):(\d{1,2}):(\d{9,13}):([0-9a-f]{64})$/i;
 
 export interface CompactMemoFields {
   score: number;
@@ -111,13 +106,9 @@ export function scoreToGrade(score: number): PassportGrade {
   return "F";
 }
 
-export function weightedScore(
-  checks: Array<{ weight: number; passed: boolean }>,
-): number {
+export function weightedScore(checks: Array<{ weight: number; passed: boolean }>): number {
   const totalWeight = checks.reduce((sum, c) => sum + c.weight, 0);
   if (totalWeight === 0) return 0;
-  const earned = checks
-    .filter((c) => c.passed)
-    .reduce((sum, c) => sum + c.weight, 0);
+  const earned = checks.filter((c) => c.passed).reduce((sum, c) => sum + c.weight, 0);
   return Math.round((earned / totalWeight) * 100);
 }

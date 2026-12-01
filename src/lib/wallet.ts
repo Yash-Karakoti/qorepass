@@ -1,5 +1,13 @@
 import { MsgSend } from "cosmjs-types/cosmos/bank/v1beta1/tx";
-import { createContext, createElement, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  createElement,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   getQorexNative,
   hasSignAndBroadcast,
@@ -8,11 +16,7 @@ import {
 } from "./qorex-provider";
 
 export type QorexStatus =
-  | "disconnected"
-  | "connecting"
-  | "connected"
-  | "wrong-network"
-  | "not-installed";
+  "disconnected" | "connecting" | "connected" | "wrong-network" | "not-installed";
 
 /** Self-transfer amount for passport mint (matches scripts/hybrid-demo.ts default). */
 const PASSPORT_MINT_UQOR = "1000";
@@ -32,9 +36,7 @@ function isMockApiMode(): boolean {
   return import.meta.env.VITE_USE_MOCKS === "true";
 }
 
-async function connectLiveWallet(
-  native: QorexNativeProvider,
-): Promise<{ address: string }> {
+async function connectLiveWallet(native: QorexNativeProvider): Promise<{ address: string }> {
   await native.enable(QORECHAIN_TESTNET_ID);
   const key = await native.getKey(QORECHAIN_TESTNET_ID);
   if (!key.bech32Address.startsWith("qor1")) {
@@ -75,7 +77,6 @@ export function QorexProvider({ children }: { children: ReactNode }) {
         setStatus("wrong-network");
       } else {
         setStatus("disconnected");
-        console.error(error);
       }
     }
   }, [isMockApi]);
@@ -102,7 +103,9 @@ export function QorexProvider({ children }: { children: ReactNode }) {
 
       const native = getQorexNative();
       if (!native) {
-        throw new Error("QoreX is not installed. Use the Chrome extension or QoreX in-app browser.");
+        throw new Error(
+          "QoreX is not installed. Use the Chrome extension or QoreX in-app browser.",
+        );
       }
       if (!hasSignAndBroadcast(native)) {
         throw new Error("Please update QoreX — signAndBroadcast is required.");

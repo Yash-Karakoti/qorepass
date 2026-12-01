@@ -1,11 +1,7 @@
 import type { QoreChainClient } from "@qorechain/sdk";
 
 import { getAccountStatus, isMldsa87Registered } from "./account.js";
-import {
-  SCORED_CHECK_IDS,
-  checksFromBitmask,
-  type ScoredCheckId,
-} from "./checks.js";
+import { SCORED_CHECK_IDS, checksFromBitmask, type ScoredCheckId } from "./checks.js";
 
 export interface CheckStateComparison {
   id: ScoredCheckId;

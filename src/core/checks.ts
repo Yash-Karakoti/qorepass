@@ -25,18 +25,14 @@ export type ScoredCheckId = (typeof SCORED_CHECK_IDS)[number];
 /** On-chain / QoreX memo limit (bytes). Source: QoreChain docs & sdk code 12. */
 export const MEMO_MAX_BYTES = 256;
 
-export function checksFromBitmask(
-  bitmask: number,
-): Array<{ id: ScoredCheckId; passed: boolean }> {
+export function checksFromBitmask(bitmask: number): Array<{ id: ScoredCheckId; passed: boolean }> {
   return SCORED_CHECK_IDS.map((id, index) => ({
     id,
     passed: (bitmask & (1 << index)) !== 0,
   }));
 }
 
-export function bitmaskFromChecks(
-  checks: Array<{ id: string; passed: boolean }>,
-): number {
+export function bitmaskFromChecks(checks: Array<{ id: string; passed: boolean }>): number {
   let mask = 0;
   for (let index = 0; index < SCORED_CHECK_IDS.length; index++) {
     const id = SCORED_CHECK_IDS[index];

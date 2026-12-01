@@ -1,17 +1,11 @@
-import {
-  AlgorithmDilithium5,
-  fetchPqcStatus,
-  type QoreChainClient,
-} from "@qorechain/sdk";
+import { AlgorithmDilithium5, fetchPqcStatus, type QoreChainClient } from "@qorechain/sdk";
 
 import { restBaseUrl, uqorToQor } from "./client.js";
 import type { AccountStatus } from "./types.js";
 
 const NATIVE_DENOM = "uqor";
 
-function sumUqor(
-  balances: Array<{ denom: string; amount: string }>,
-): string {
+function sumUqor(balances: Array<{ denom: string; amount: string }>): string {
   const match = balances.find((b) => b.denom === NATIVE_DENOM);
   return match?.amount ?? "0";
 }
@@ -40,10 +34,8 @@ export async function getAccountStatus(
     balanceUqor,
     balanceQor: uqorToQor(balanceUqor),
     pqcKeyRegistered: pqcStatus.registered,
-    pqcAlgorithmId:
-      algorithmId !== undefined ? algorithmId : undefined,
-    pqcPossessionProven:
-      possession !== undefined ? possession : undefined,
+    pqcAlgorithmId: algorithmId !== undefined ? algorithmId : undefined,
+    pqcPossessionProven: possession !== undefined ? possession : undefined,
   };
 }
 

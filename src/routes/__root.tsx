@@ -30,7 +30,9 @@ function NotFoundComponent() {
           The page you're looking for doesn't exist or has been moved.
         </p>
         <div className="mt-6">
-          <Button asChild><Link to="/">Go home</Link></Button>
+          <Button asChild>
+            <Link to="/">Go home</Link>
+          </Button>
         </div>
       </div>
     </div>
@@ -59,7 +61,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           >
             Try again
           </Button>
-          <Button asChild variant="outline"><Link to="/">Go home</Link></Button>
+          <Button asChild variant="outline">
+            <Link to="/">Go home</Link>
+          </Button>
         </div>
       </div>
     </div>
@@ -120,7 +124,9 @@ function RootComponent() {
   return (
     <QorexProvider>
       <QueryClientProvider client={queryClient}>
-        <QoreShell><Outlet /></QoreShell>
+        <QoreShell>
+          <Outlet />
+        </QoreShell>
         <Toaster theme="dark" position="top-right" richColors />
       </QueryClientProvider>
     </QorexProvider>

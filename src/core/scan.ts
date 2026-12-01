@@ -91,10 +91,7 @@ function buildScoredChecks(input: {
   return checks;
 }
 
-export async function runScan(
-  client: QoreChainClient,
-  address: string,
-): Promise<ScanResult> {
+export async function runScan(client: QoreChainClient, address: string): Promise<ScanResult> {
   const [status, passportState] = await Promise.all([
     getAccountStatus(client, address),
     detectPassportOnChain(client, address),

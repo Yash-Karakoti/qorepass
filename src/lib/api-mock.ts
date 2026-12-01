@@ -37,9 +37,7 @@ export async function health(): Promise<HealthResult | ApiErrorBody> {
   return mockHealth;
 }
 
-export async function scanAddress(
-  address: string,
-): Promise<ScanResult | ApiErrorBody> {
+export async function scanAddress(address: string): Promise<ScanResult | ApiErrorBody> {
   await mockDelay();
   const parsed = qorAddressSchema.safeParse(address);
   if (!parsed.success) return mockInvalidAddress;
@@ -59,9 +57,7 @@ export async function preparePassport(
   };
 }
 
-export async function accountStatus(
-  address: string,
-): Promise<AccountStatus | ApiErrorBody> {
+export async function accountStatus(address: string): Promise<AccountStatus | ApiErrorBody> {
   await mockDelay();
   const parsed = qorAddressSchema.safeParse(address);
   if (!parsed.success) return mockInvalidAddress;
@@ -69,9 +65,7 @@ export async function accountStatus(
   return { ...mockNewAccountStatus, address: parsed.data };
 }
 
-export async function verifyTx(
-  txHash: string,
-): Promise<VerifyPassportResult | ApiErrorBody> {
+export async function verifyTx(txHash: string): Promise<VerifyPassportResult | ApiErrorBody> {
   await mockDelay();
   const parsed = txHashSchema.safeParse(txHash);
   if (!parsed.success) return mockInvalidTxHash;

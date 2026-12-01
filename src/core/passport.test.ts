@@ -110,8 +110,8 @@ describe("passport hashing", () => {
     });
     expect(passportPayloadHash(rebuilt)).toBe(parsed!.hash);
     expect(built.memo.length).toBeLessThan(256);
-    expect(buildCompactMemo(built.passport, built.passportHash, parsed!.unixTime, parsed!.bitmask)).toBe(
-      built.memo,
-    );
+    expect(
+      buildCompactMemo(built.passport, built.passportHash, parsed!.unixTime, parsed!.bitmask),
+    ).toBe(built.memo);
   });
 });

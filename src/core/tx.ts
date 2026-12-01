@@ -28,9 +28,7 @@ function messageSender(msg: Record<string, unknown>): string | undefined {
   return undefined;
 }
 
-function signerFromEvents(
-  events: unknown[] | undefined,
-): string | undefined {
+function signerFromEvents(events: unknown[] | undefined): string | undefined {
   if (!Array.isArray(events)) return undefined;
   for (const raw of events) {
     if (!raw || typeof raw !== "object") continue;
@@ -67,16 +65,11 @@ export function parseTxMeta(raw: GetTxResponse): ParsedTxMeta {
   }
   const txResponse = raw.tx_response;
   if (!signer) {
-    signer = signerFromEvents(
-      txResponse?.events as unknown[] | undefined,
-    );
+    signer = signerFromEvents(txResponse?.events as unknown[] | undefined);
   }
   const height =
-    txResponse?.height !== undefined
-      ? Number.parseInt(String(txResponse.height), 10)
-      : undefined;
-  const code =
-    txResponse?.code !== undefined ? Number(txResponse.code) : undefined;
+    txResponse?.height !== undefined ? Number.parseInt(String(txResponse.height), 10) : undefined;
+  const code = txResponse?.code !== undefined ? Number(txResponse.code) : undefined;
   let time: string | undefined;
   if (txResponse && typeof txResponse === "object") {
     const ts = (txResponse as { timestamp?: unknown }).timestamp;

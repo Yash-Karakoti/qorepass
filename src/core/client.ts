@@ -34,10 +34,7 @@ export function resolveRestUrl(): string {
 
 export function resolveEvmRpcUrl(): string {
   if (isBrowserRuntime()) {
-    return (
-      import.meta.env.VITE_QORE_EVM_RPC_URL ??
-      getNetwork("testnet").endpoints.evmRpc
-    );
+    return import.meta.env.VITE_QORE_EVM_RPC_URL ?? getNetwork("testnet").endpoints.evmRpc;
   }
   return (
     nodeEnv("VITE_QORE_EVM_RPC_URL") ??

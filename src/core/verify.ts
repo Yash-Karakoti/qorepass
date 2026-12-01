@@ -3,15 +3,8 @@ import { explorerTxUrl, getTx, type QoreChainClient } from "@qorechain/sdk";
 import { explorerNetwork } from "./client.js";
 import { MEMO_MAX_BYTES } from "./checks.js";
 import { compareClaimedToCurrentState } from "./current-state.js";
-import {
-  VERIFY_INVALID_INTERPRETATION,
-  VERIFY_VALID_INTERPRETATION,
-} from "./interpretation.js";
-import {
-  parseCompactMemo,
-  passportFromCompact,
-  passportPayloadHash,
-} from "./passport.js";
+import { VERIFY_INVALID_INTERPRETATION, VERIFY_VALID_INTERPRETATION } from "./interpretation.js";
+import { parseCompactMemo, passportFromCompact, passportPayloadHash } from "./passport.js";
 import { parseTxMeta } from "./tx.js";
 import type { VerifyPassportResult } from "./types.js";
 
@@ -30,10 +23,7 @@ export async function verifyPassportTx(
       status: "INVALID",
       valid: false,
       interpretation: VERIFY_INVALID_INTERPRETATION,
-      reasons: [
-        "TX_NOT_FOUND",
-        err instanceof Error ? err.message : String(err),
-      ],
+      reasons: ["TX_NOT_FOUND", err instanceof Error ? err.message : String(err)],
     };
   }
 
@@ -130,23 +120,15 @@ export async function verifyPassportTx(
 
   let currentState;
   try {
-    currentState = await compareClaimedToCurrentState(
-      client,
-      meta.signer,
-      parsed.bitmask,
-    );
+    currentState = await compareClaimedToCurrentState(client, meta.signer, parsed.bitmask);
   } catch (err) {
-    reasons.push(
-      `CURRENT_STATE_UNAVAILABLE: ${err instanceof Error ? err.message : String(err)}`,
-    );
+    reasons.push(`CURRENT_STATE_UNAVAILABLE: ${err instanceof Error ? err.message : String(err)}`);
   }
 
   return {
     status: valid ? "VALID" : "INVALID",
     valid,
-    interpretation: valid
-      ? VERIFY_VALID_INTERPRETATION
-      : VERIFY_INVALID_INTERPRETATION,
+    interpretation: valid ? VERIFY_VALID_INTERPRETATION : VERIFY_INVALID_INTERPRETATION,
     reasons: valid ? [] : reasons,
     currentState,
     passport,

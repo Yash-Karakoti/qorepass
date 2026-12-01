@@ -4,9 +4,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   define: {
-    "import.meta.env.VITE_USE_MOCKS": JSON.stringify(
-      process.env.VITE_USE_MOCKS ?? "true",
-    ),
+    "import.meta.env.VITE_USE_MOCKS": JSON.stringify(process.env.VITE_USE_MOCKS ?? "true"),
   },
   plugins: [react()],
   test: {
