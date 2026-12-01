@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
-      TanStackRouterVite({ target: "react", autoCodeSplitting: true }),
+      TanStackRouterVite({ target: "react", autoCodeSplitting: false }),
       tanstackStart({
         spa: {
           enabled: true,
