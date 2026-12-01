@@ -41,6 +41,8 @@ npm run build
 
 Ship `dist/client/` with `/lcd` → `https://api-testnet.qore.host` (see `vercel.json` / `netlify.toml`).
 
+**Vercel:** repo `vercel.json` sets `outputDirectory: dist/client` and `framework: null` — do not use the TanStack Start SSR preset (it 404s). Env: `VITE_USE_MOCKS=false`, `VITE_QORE_REST_URL=/lcd`.
+
 Suggested env on host: `VITE_USE_MOCKS=false`, `VITE_QORE_REST_URL=/lcd`.
 
 ## Quality gates (last run)
