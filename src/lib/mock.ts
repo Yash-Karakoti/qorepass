@@ -1,5 +1,5 @@
 /**
- * Static examples for frontend development (Lovable). Shapes match src/lib/api.ts.
+ * Static fixtures for mock mode (VITE_USE_MOCKS=true). Shapes match src/lib/api.ts.
  */
 import type {
   AccountStatus,
@@ -9,7 +9,13 @@ import type {
   HealthResult,
   ScanResult,
   VerifyPassportResult,
-} from "./api.js";
+} from "./api-live.js";
+
+export const mockPassportTxHash =
+  "909111CEB14A0EA5C8728D523B7B6D5CC0A8212EB56424ECE476D67CC9BAEC8D";
+export const mockStaleTxHash =
+  "6A0111CEB14A0EA5C8728D523B7B6D5CC0A8212EB56424ECE476D67CC9BAEC8D";
+export const mockAddress = "qor104gaa3jgq3fe4h6xl0hgk9fpu934lzw6wu64q2";
 
 export const mockHealth: HealthResult = {
   status: "ok",
@@ -21,7 +27,7 @@ export const mockHealth: HealthResult = {
 };
 
 export const mockScanResult: ScanResult = {
-  address: "qor104gaa3jgq3fe4h6xl0hgk9fpu934lzw6wu64q2",
+  address: mockAddress,
   network: "qorechain-diana",
   balanceQor: "10.5",
   balanceUqor: "10500000",
@@ -65,6 +71,23 @@ export const mockScanResult: ScanResult = {
   scannedAt: "2026-11-27T12:15:58.000Z",
 };
 
+export const mockNewAccountScan: ScanResult = {
+  address: mockAddress,
+  network: "qorechain-diana",
+  balanceQor: "0",
+  balanceUqor: "0",
+  pqcKeyRegistered: false,
+  hasPassport: false,
+  checks: mockScanResult.checks.map((check) => ({
+    ...check,
+    passed: false,
+    explanation: "No matching account state was found on the testnet.",
+  })),
+  score: 0,
+  grade: "F",
+  scannedAt: "2026-11-27T12:15:58.000Z",
+};
+
 export const mockPreparePassport: BuildPassportResult = {
   passport: {
     v: 1,
@@ -93,6 +116,15 @@ export const mockAccountStatus: AccountStatus = {
   pqcKeyRegistered: true,
   pqcAlgorithmId: 1,
   pqcPossessionProven: true,
+};
+
+export const mockNewAccountStatus: AccountStatus = {
+  address: mockAddress,
+  network: "qorechain-diana",
+  balances: [],
+  balanceUqor: "0",
+  balanceQor: "0",
+  pqcKeyRegistered: false,
 };
 
 export const mockVerifyValid: VerifyPassportResult = {
@@ -165,6 +197,14 @@ export const mockVerifyStaleClaim: VerifyPassportResult = {
         : c,
     ),
   },
+};
+
+export const mockVerifyNotFound: VerifyPassportResult = {
+  status: "INVALID",
+  valid: false,
+  interpretation:
+    "INVALID: no successful QorePass transaction was found for this hash.",
+  reasons: ["TX_NOT_FOUND: No transaction was found on qorechain-diana."],
 };
 
 export const mockInvalidAddress: ApiErrorBody = {

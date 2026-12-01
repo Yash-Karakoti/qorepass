@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/lcd/(.*)",
+      "destination": "https://api-testnet.qore.host/$1"
+    },
+    {
+      "source": "/((?!.*\\.).*)",
+      "destination": "/_shell.html"
+    }
+  ]
+}

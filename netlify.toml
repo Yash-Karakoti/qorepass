@@ -1,0 +1,12 @@
+# REST proxy (browser CORS): forward /lcd to public testnet REST.
+[[redirects]]
+  from = "/lcd/*"
+  to = "https://api-testnet.qore.host/:splat"
+  status = 200
+  force = true
+
+# TanStack Start SPA shell (see README).
+[[redirects]]
+  from = "/*"
+  to = "/_shell.html"
+  status = 200

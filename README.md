@@ -22,10 +22,15 @@ cp .env.example .env
 npm run dev    # http://localhost:5173
 ```
 
+The UI is a **TanStack Start** app (file routes under `src/routes/`). Production
+builds use **SPA mode** (`dist/client/` + `/_shell.html`); see `netlify.toml` or
+`vercel.json` for `/lcd` proxy rewrites and client-side route fallbacks.
+
 ### Environment
 
 | Variable | Used by | Purpose |
 | -------- | ------- | ------- |
+| `VITE_USE_MOCKS` | Browser | `true` → fixture API; default `false` (live `src/core`) |
 | `VITE_QORE_REST_URL` | Browser | REST base (`/lcd` → Vite proxy) |
 | `QORE_REST_PROXY_TARGET` | Vite dev/preview | Upstream REST for `/lcd` |
 | `VITE_QORE_EVM_RPC_URL` | Browser | EVM JSON-RPC |

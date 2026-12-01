@@ -1,6 +1,6 @@
 # QorePass programmatic API
 
-There is **no HTTP server**. The frontend (or Lovable mock layer) imports functions from `src/lib/api.ts` and static examples from `src/lib/mock.ts`.
+There is **no HTTP server**. The frontend imports functions from `src/lib/api.ts` and static examples from `src/lib/mock.ts` when `VITE_USE_MOCKS=true`.
 
 Network: **testnet only** — `qorechain-diana`, EVM chain id **9800**.
 
@@ -470,5 +470,5 @@ Wallet mint flow: `preparePassport` → pass `memo` to QoreX `signAndBroadcast` 
 | ---- | ---- |
 | `src/lib/api.ts` | Public functions |
 | `src/lib/validation.ts` | Zod schemas |
-| `src/lib/mock.ts` | Lovable / Storybook fixtures |
+| `src/lib/mock.ts` | Mock-mode fixtures (`VITE_USE_MOCKS=true`) |
 | `src/core/*` | Chain logic (do not duplicate REST routes in UI) |

@@ -8,7 +8,7 @@ QorePass was built for the QoreChain Developer Fest (Quantum Pass bounty) with A
 |---|---|
 | **Claude (Anthropic)** | Brainstorming the idea, planning the build order, writing prompts for the other tools, helping me debug, and drafting documentation |
 | **Cursor** | Writing the TypeScript chain core (`src/core`), the demo scripts and the unit tests, based on my prompts and the QoreChain docs |
-| **Lovable** | Generating the first version of the frontend (pages, components, styling) [update when done] |
+| **Lovable** | First-pass TanStack Start UI (routes, shadcn components, QorePass styling, mock wallet hook) — exported to a separate repo folder, then merged into this repo with Cursor |
 | **QoreChain MCP server (`@qorechain/mcp`)** | Letting Cursor read QoreChain docs and chain data, so it used the documented APIs |
 
 ## What AI did
@@ -16,8 +16,8 @@ QorePass was built for the QoreChain Developer Fest (Quantum Pass bounty) with A
 - **Idea and planning (Claude):** helped shape the "quantum readiness passport" concept (scan, mint, verify, Attack Lab) and the order of work.
 - **Chain core (Cursor):** wrote the account and PQC status reads, the scan scoring, canonical JSON plus SHAKE-256 hashing, the memo format, the verify logic and the unit tests, using `@qorechain/sdk` and `@qorechain/pqc`.
 - **Demo script (Cursor):** wrote `scripts/hybrid-demo.ts` (PQC key registration, then a hybrid-signed self-transfer carrying the passport memo).
-- **Frontend (Lovable):** [describe once done]
-- **Integration (Cursor):** [describe once done, e.g. merging the frontend and wiring the real QoreX wallet]
+- **Frontend (Lovable):** generated the marketing and flow pages (`/`, `/scan`, `/mint`, `/verify`, `/passport/$txHash`, `/attack-lab`), the design system shell, and a mocked QoreX provider for signing demos.
+- **Integration (Cursor):** merged that frontend into this repo (TanStack Start SPA, npm-only toolchain), kept `src/core` and the real `src/lib/api-live.ts`, added `VITE_USE_MOCKS` and `src/lib/api-mock.ts`, removed Lovable build tooling, recreated the `/lcd` dev proxy, and added static-host rewrites in `vercel.json` / `netlify.toml`. The QoreX wallet UI still uses a mock signer until the real extension is wired.
 - **Documentation (Claude/Cursor):** drafted the README and the project description, which I edited.
 
 ## What I did myself
@@ -27,7 +27,7 @@ QorePass was built for the QoreChain Developer Fest (Quantum Pass bounty) with A
 - Generated a throwaway testnet account, funded it from the faucet, and ran the registration and the hybrid transaction myself.
 - Reviewed Cursor's output at each step and decided what to change (see the next section).
 - Checked the transactions on the explorer.
-- [Add anything else that is true: copy you wrote, scoring rules you chose, the Attack Lab story, the cover image, the demo video, bugs you fixed by hand.]
+- Directed the merge plan (what to keep from each repo, npm-only, no Lovable runtime deps) and smoke-tested `dev`, `build`, `test`, and `typecheck` after integration.
 
 ## Where I corrected the AI's output
 
@@ -35,7 +35,7 @@ QorePass was built for the QoreChain Developer Fest (Quantum Pass bounty) with A
 - **Verification that works from a transaction hash alone.** The first memo design stored only a hash, so a verifier needed extra data. I had it changed to a compact memo that carries the passport fields and the hash (96 bytes, under the 256-byte limit), so anyone can verify from the tx hash.
 - **Stable score.** One scored check (whether a passport had been minted) would have changed a passport's score after minting. I had it removed from the score and shown as a separate flag.
 - **Repository hygiene.** `node_modules` and the `.env` files had been pushed by mistake. I untracked them and fixed `.gitignore`. They held no secrets.
-- [Add more as they happen, e.g. wrong API routes, gas settings, wallet issues.]
+- **Frontend merge.** The Lovable app mocked the entire API in `api.ts`. I split live vs mock implementations and defaulted the UI to real chain reads, with an explicit mock mode for demos and unit tests.
 
 ## On-chain proof
 
@@ -49,7 +49,7 @@ QorePass was built for the QoreChain Developer Fest (Quantum Pass bounty) with A
 
 - No private keys or mnemonics are committed. The demo script reads a throwaway testnet mnemonic from `.env`, which is gitignored and never has a `VITE_` prefix.
 - Every score check is backed by data read from the chain.
-- The Attack Lab is an educational simulation and is labelled as one in the app. [update when built]
+- The Attack Lab is an educational simulation and is labelled as one in the app.
 - A passport proves that an address signed a claim at a certain time. It does not independently guarantee that the claim is true, and the verify page says so.
 - I checked AI output against the QoreChain docs rather than trusting it blindly.
 
@@ -60,8 +60,8 @@ The main prompts, in short:
 1. **Cursor, chain core:** build the scan, passport hash and verify logic with the documented SDK calls, then prove one hybrid-signed transaction on testnet.
 2. **Cursor, API documentation:** document the exported functions and types in `docs/API.md`.
 3. **Lovable, frontend:** build the pages against a typed mock layer and a mock wallet hook.
-4. **Cursor, integration and polish:** merge the frontend, connect the real QoreX wallet, write the README.
+4. **Cursor, integration:** merge the Lovable TanStack UI into the qorepass repo, de-brand Lovable, keep chain core and mock toggle, wire static hosting and `/lcd` proxy.
 
 ## Summary
 
-AI wrote a large share of the code and the UI scaffolding. My part was the setup, the testnet work, reviewing and steering the output, and verifying the results on chain.
+AI wrote a large share of the code and the UI scaffolding. My part was the setup, the testnet work, reviewing and steering the output, merging the frontend into one repo, and verifying the results on chain.
